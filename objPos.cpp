@@ -19,7 +19,46 @@ objPos::objPos(int xPos, int yPos, char sym)
 // Respect the rule of six / minimum four
 // [TODO] Implement the missing special member functions to meet the minimum four rule
 
+// Copy constructor
+objPos::objPos(const objPos& other)
+{
+    pos = new Pos;
+    pos->x = other.pos->x;
+    pos->y = other.pos->y;
+    symbol = other.symbol;
+}
 
+// copy assignment operator
+objPos& objPos::operator=(const objPos& other)
+{
+    if (this == &other)
+        return *this; // return if objects are same
+
+    if (other.pos != nullptr)
+    {
+        // allocate if we don't already have a Pos
+        if (pos == nullptr)
+            pos = new Pos;
+
+        pos->x = other.pos->x; // set x of pos to other x
+        pos->y = other.pos->y; // set y of pos to other y
+    }
+    else // other is null, this is not
+    {
+        delete pos;
+        pos = nullptr;
+    }
+
+    symbol = other.symbol;
+
+    return *this;
+}
+
+// Destructor
+objPos::~objPos()
+{
+    delete pos;
+}
 
 
 void objPos::setObjPos(objPos o)
