@@ -1,6 +1,8 @@
 #include <iostream>
 #include "MacUILib.h"
 #include "objPos.h"
+#include "GameMechs.h"
+#include "Player.h"
 
 using namespace std;
 
@@ -9,8 +11,8 @@ using namespace std;
 #define BOARD_WIDTH  20
 #define BOARD_HEIGHT 10
 
-
-bool exitFlag;
+GameMechs* mainGameMechs;
+Player*    mainPlayer;
 
 void Initialize(void);
 void GetInput(void);
@@ -26,7 +28,7 @@ int main(void)
 
     Initialize();
 
-    while(exitFlag == false)  
+    while(!mainGameMechs->getExitFlagStatus())  
     {
         GetInput();
         RunLogic();
@@ -43,49 +45,65 @@ void Initialize(void)
 {
     MacUILib_init();
     MacUILib_clearScreen();
-
-    exitFlag = false;
+    
+    mainGameMechs = new GameMechs(BOARD_WIDTH, BOARD_HEIGHT);
+    mainPlayer = new Player(mainGameMechs);
 }
 
 void GetInput(void)
 {
-   
+    if(MacUILib_hasChar())
+    {
+        char c = MacUILib_getChar();
+        mainGameMechs->setInput(c);
+    }
 }
 
 void RunLogic(void)
 {
-    
+    char c = mainGameMechs->getInput();
+
+    if (c == '.') {
+        mainGameMechs->setExitTrue();
+    }
+
+    mainPlayer->updatePlayerDir();
+    mainPlayer->movePlayer();
+
+    mainGameMechs->clearInput();
+
 }
 
 void DrawScreen(void)
 {
     MacUILib_clearScreen();
 
-    // test objects
-    objPos p1(BOARD_WIDTH / 2, BOARD_HEIGHT / 2, '@');
-    objPos p2(3, 3, '$');
-    objPos p3(BOARD_WIDTH - 3, BOARD_HEIGHT - 3, '&');
+    int width  = mainGameMechs->getBoardSizeX();
+    int height = mainGameMechs->getBoardSizeY();
 
-    for (int y = 0; y < BOARD_HEIGHT; y++)
-    {
-        for (int x = 0; x < BOARD_WIDTH; x++)
-        {
+    objPos p;
+    mainPlayer->getPlayerPos(p);
+
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
             char ch = ' ';
 
             // border
-            if ((x == 0) || (x == BOARD_WIDTH - 1) || (y == 0) || (y == BOARD_HEIGHT - 1)) {
+            if ((x == 0) || (x == width - 1) || (y == 0) || (y == height - 1)) {
                 ch = '#';
             }
 
-            // use objPos instead of your old struct
-            if (x == p1.pos->x && y == p1.pos->y) ch = p1.symbol;
-            if (x == p2.pos->x && y == p2.pos->y) ch = p2.symbol;
-            if (x == p3.pos->x && y == p3.pos->y) ch = p3.symbol;
+            // player
+            if (x == p.pos->x && y == p.pos->y) {
+                ch = p.symbol;
+            }
 
             MacUILib_printf("%c", ch);
         }
         MacUILib_printf("\n");
     }
+
+    MacUILib_printf("Use WASD to move. '.' to exit.\n");
 }
 
 void LoopDelay(void)
@@ -96,7 +114,8 @@ void LoopDelay(void)
 
 void CleanUp(void)
 {
-    MacUILib_clearScreen();    
+    delete mainPlayer;
+    delete mainGameMechs;
 
     MacUILib_uninit();
 }
