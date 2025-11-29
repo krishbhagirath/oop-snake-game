@@ -12,7 +12,7 @@ using namespace std;
 #define BOARD_HEIGHT 10
 
 GameMechs* mainGameMechs;
-Player*    mainPlayer;
+Player* mainPlayer;
 
 void Initialize(void);
 void GetInput(void);
