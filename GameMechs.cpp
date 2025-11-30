@@ -82,3 +82,35 @@ void GameMechs::clearInput()
 }
 
 // More methods should be added here
+
+//Food methods (Iteration 2B)
+void GameMechs::generateFood(const objPos& blockOff)
+{
+    int xRange = boardSizeX;
+    int yRange = boardSizeY;
+
+    while(true)
+    {
+        //random position inside border
+        int randX = (rand() % (xRange - 2)) + 1;
+        int randY = (rand() % (yRange - 2)) + 1;
+
+        // do not spawn on the blocked position (player head)
+        if (blockOff.pos != nullptr &&
+            randX == blockOff.pos->x &&
+            randY == blockOff.pos->y)
+        {
+            continue;
+        }
+
+        // set food position and symbol
+        food.setObjPos(randX, randY, 'O');  // or any symbol you like
+
+        break;
+    }
+}
+
+objPos GameMechs::getFoodPos() const
+{
+    return food;    // returns a copy
+}

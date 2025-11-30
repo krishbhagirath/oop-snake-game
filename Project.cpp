@@ -3,6 +3,8 @@
 #include "objPos.h"
 #include "GameMechs.h"
 #include "Player.h"
+#include <stdlib.h>
+#include <time.h>
 
 using namespace std;
 
@@ -46,8 +48,16 @@ void Initialize(void)
     MacUILib_init();
     MacUILib_clearScreen();
     
+    //seed time 
+    srand((unsigned)time(NULL));
+
     mainGameMechs = new GameMechs(BOARD_WIDTH, BOARD_HEIGHT);
     mainPlayer = new Player(mainGameMechs);
+
+    //Generate first food
+    objPos playerPos;
+    mainPlayer->getPlayerPos(playerPos);
+    mainGameMechs->generateFood(playerPos);
 }
 
 void GetInput(void)
@@ -64,6 +74,20 @@ void RunLogic(void)
     char c = mainGameMechs->getInput();
 
     if (c == '.') {
+        mainGameMechs->setExitTrue();
+    }
+
+    //Iteration 1B Debug keys (remove at the end)
+    else if (c == 'f') {  // debug: regenerate food
+        objPos playerPos;
+        mainPlayer->getPlayerPos(playerPos);
+        mainGameMechs->generateFood(playerPos);
+    }
+    else if (c == 'p') {  // debug: test score increment
+        mainGameMechs->incrementScore();
+    }
+    else if (c == 'l') {  // debug: test lose flag
+        mainGameMechs->setLoseFlag();
         mainGameMechs->setExitTrue();
     }
 
@@ -84,6 +108,8 @@ void DrawScreen(void)
     objPos p;
     mainPlayer->getPlayerPos(p);
 
+    objPos foodPos = mainGameMechs->getFoodPos();
+    
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
             char ch = ' ';
@@ -92,6 +118,11 @@ void DrawScreen(void)
             if ((x == 0) || (x == width - 1) || (y == 0) || (y == height - 1)) {
                 ch = '#';
             }
+
+            // Food
+            if (x == foodPos.pos->x && y == foodPos.pos->y) {
+                ch = foodPos.symbol;
+            }            
 
             // player
             if (x == p.pos->x && y == p.pos->y) {
@@ -103,7 +134,7 @@ void DrawScreen(void)
         MacUILib_printf("\n");
     }
 
-    MacUILib_printf("Use WASD to move. '.' to exit.\n");
+    MacUILib_printf("Use WASD to move. '.' to exit. 'f' = new food, 'p' = score debug, 'l' = lose debug\n");
 }
 
 void LoopDelay(void)
@@ -114,6 +145,19 @@ void LoopDelay(void)
 
 void CleanUp(void)
 {
+    int finalScore = mainGameMechs->getScore();
+    bool lost      = mainGameMechs->getLoseFlagStatus();
+
+    MacUILib_clearScreen();
+
+    if (lost) {
+        MacUILib_printf("GAME OVER! You lost.\n");
+    } else {
+        MacUILib_printf("Game exited.\n");
+    }
+
+    MacUILib_printf("Final score: %d\n", finalScore);
+
     delete mainPlayer;
     delete mainGameMechs;
 

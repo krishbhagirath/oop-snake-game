@@ -42,6 +42,10 @@ class GameMechs
         void incrementScore();
         
         // More methods should be added here
+        
+        //food methods: (iteration 2b)
+        void generateFood(const objPos& blockOff);
+        objPos getFoodPos() const;
 };
 
 #endif
