@@ -103,10 +103,9 @@ void DrawScreen(void)
     int width  = mainGameMechs->getBoardSizeX();
     int height = mainGameMechs->getBoardSizeY();
 
-    objPos p;
-    mainPlayer->getPlayerPos(p);
-
     objPos foodPos = mainGameMechs->getFoodPos();
+    objPosArrayList* bodyList = mainPlayer->getPlayerPosList();
+    int bodySize = bodyList->getSize();
     
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
@@ -122,9 +121,13 @@ void DrawScreen(void)
                 ch = foodPos.symbol;
             }            
 
-            // player
-            if (x == p.pos->x && y == p.pos->y) {
-                ch = p.symbol;
+            // snake body
+            for (int i = 0; i < bodySize; i++) {
+                objPos seg = bodyList->getElement(i);
+                if (seg.pos->x == x && seg.pos->y == y) {
+                    ch = seg.symbol;
+                    break;
+                }
             }
 
             MacUILib_printf("%c", ch);
