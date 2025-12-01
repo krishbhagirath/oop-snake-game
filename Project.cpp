@@ -148,10 +148,10 @@ void CleanUp(void)
     int finalScore = mainGameMechs->getScore();
     bool lost      = mainGameMechs->getLoseFlagStatus();
 
-    MacUILib_clearScreen();
+    //MacUILib_clearScreen();
 
     if (lost) {
-        MacUILib_printf("GAME OVER! You lost.\n");
+        MacUILib_printf("\nGAME OVER! You lost.\n");
     } else {
         MacUILib_printf("Game exited.\n");
     }

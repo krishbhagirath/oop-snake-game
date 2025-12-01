@@ -6,11 +6,13 @@ Player::Player(GameMechs* thisGMRef)
     mainGameMechsRef = thisGMRef;
     myDir = RIGHT;
 
+    playerPosList = new objPosArrayList();
+
     int boardX = mainGameMechsRef->getBoardSizeX();
     int boardY = mainGameMechsRef->getBoardSizeY();
 
-    playerPos.setObjPos(boardX / 2, boardY / 2, '*'); // start in centre
-
+    objPos head(boardX / 2, boardY / 2, '*'); //
+    playerPosList->insertHead(head);
 
     // more actions to be included
 }
@@ -19,12 +21,19 @@ Player::Player(GameMechs* thisGMRef)
 Player::~Player()
 {
     // delete any heap members here
+    delete playerPosList;
+    playerPosList = nullptr;
 }
 
 void Player::getPlayerPos(objPos &returnPos) const
 {
     // return the reference to the playerPos arrray list
-    returnPos = playerPos;
+    returnPos = playerPosList->getHeadElement();
+}
+
+objPosArrayList* Player::getPlayerPosList() const
+{
+    return playerPosList;
 }
 
 void Player::updatePlayerDir()
@@ -67,19 +76,27 @@ void Player::updatePlayerDir()
 void Player::movePlayer()
 {
     // PPA3 Finite State Machine logic
+    //If stopped, do nothing
+    if (myDir == STOP) return;
+
+    // Get current head segment
+    objPos head = playerPosList->getHeadElement();
+    int newX = head.pos->x;
+    int newY = head.pos->y;
+
     switch (myDir)
     {
     case UP:
-        playerPos.pos->y -= 1;
+        newY -= 1;
         break;
     case LEFT:
-        playerPos.pos->x -= 1;
+        newX -= 1;
         break;
     case DOWN:
-        playerPos.pos->y += 1;
+        newY += 1;
         break;
     case RIGHT:
-        playerPos.pos->x += 1;
+        newX += 1;
         break;
     case STOP:
     default:
@@ -89,15 +106,33 @@ void Player::movePlayer()
     int width  = mainGameMechsRef->getBoardSizeX();
     int height = mainGameMechsRef->getBoardSizeY();
 
-    if (playerPos.pos->x >= width - 1){
-        playerPos.pos->x = 1;
-    } else if (playerPos.pos->x <= 0) {
-        playerPos.pos->x = width - 2;
-    } else if (playerPos.pos->y >= height - 1) {
-        playerPos.pos->y = 1;
-    } else if (playerPos.pos->y <= 0) {
-        playerPos.pos->y = height - 2;
+    //Wraparound logic
+    if (newX >= width - 1) 
+    {
+        newX = 1;
+    } 
+    else if (newX <= 0) 
+    {
+        newX = width - 2;
     }
+
+    if (newY >= height - 1) 
+    {
+        newY = 1;
+    } 
+    else if (newY <= 0) 
+    {
+        newY = height - 2;
+    }
+
+    //Create new head segment
+    objPos newHead(newX, newY, '*');
+
+    //Insert at front of the body list
+    playerPosList->insertHead(newHead);
+
+    //Remove tail so length stays constant (no growth yet)
+    playerPosList->removeTail();
 }
 
 // More methods to be added
