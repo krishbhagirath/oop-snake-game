@@ -121,6 +121,29 @@ void Player::movePlayer()
         newY = height - 2;
     }
 
+
+    //Iteration 3 Feature 3 Self Collision Check
+    bool hitBody = false;
+    int size = playerPosList->getSize();
+
+    for (int i = 0; i < size; i++)
+    {
+        objPos seg = playerPosList->getElement(i);
+        if (seg.pos->x == newX && seg.pos->y == newY)
+        {
+            hitBody = true;
+            break;
+        }
+    }
+
+    if (hitBody)
+    {
+        //lost game exit loop
+        mainGameMechsRef->setLoseFlag();
+        mainGameMechsRef->setExitTrue();
+        return;
+    }    
+
     // Check against food position
     objPos foodPos = mainGameMechsRef->getFoodPos();
     bool ateFood = false;
