@@ -107,32 +107,43 @@ void Player::movePlayer()
     int height = mainGameMechsRef->getBoardSizeY();
 
     //Wraparound logic
-    if (newX >= width - 1) 
-    {
+    if (newX >= width - 1){
         newX = 1;
     } 
-    else if (newX <= 0) 
-    {
+    else if (newX <= 0){
         newX = width - 2;
     }
 
-    if (newY >= height - 1) 
-    {
+    if (newY >= height - 1){
         newY = 1;
     } 
-    else if (newY <= 0) 
-    {
+    else if (newY <= 0){
         newY = height - 2;
     }
 
-    //Create new head segment
+    // Check against food position
+    objPos foodPos = mainGameMechsRef->getFoodPos();
+    bool ateFood = false;
+
+    if (newX == foodPos.pos->x && newY == foodPos.pos->y){
+        ateFood = true;
+    }
+
+    // Create new head segment
     objPos newHead(newX, newY, '*');
 
-    //Insert at front of the body list
+    // Insert at front of the body list
     playerPosList->insertHead(newHead);
 
-    //Remove tail so length stays constant (no growth yet)
-    playerPosList->removeTail();
+    if (!ateFood){
+        // remove tail so length stays constant
+        playerPosList->removeTail();
+    }
+    else{
+        // Ate food: grow (do NOT remove tail), update score, and spawn new food
+        mainGameMechsRef->incrementScore();
+        mainGameMechsRef->generateFood(*playerPosList);
+    }
 }
 
 // More methods to be added

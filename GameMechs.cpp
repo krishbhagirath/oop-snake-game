@@ -84,7 +84,7 @@ void GameMechs::clearInput()
 // More methods should be added here
 
 //Food methods (Iteration 2B)
-void GameMechs::generateFood(const objPos& blockOff)
+void GameMechs::generateFood(const objPosArrayList& blockOffList)
 {
     int xRange = boardSizeX;
     int yRange = boardSizeY;
@@ -95,17 +95,23 @@ void GameMechs::generateFood(const objPos& blockOff)
         int randX = (rand() % (xRange - 2)) + 1;
         int randY = (rand() % (yRange - 2)) + 1;
 
-        // do not spawn on the blocked position (player head)
-        if (blockOff.pos != nullptr &&
-            randX == blockOff.pos->x &&
-            randY == blockOff.pos->y)
+        bool conflict = false;
+
+        // do not spawn on ANY segment of the snake
+        int size = blockOffList.getSize();
+        for (int i = 0; i < size; i++)
         {
-            continue;
+            objPos seg = blockOffList.getElement(i);
+            if (seg.pos != nullptr && seg.pos->x == randX && seg.pos->y == randY) {
+                conflict = true;
+                break;
+            }
         }
 
-        // set food position and symbol
-        food.setObjPos(randX, randY, 'O');  // or any symbol you like
+        if (conflict) continue;
 
+        // set food position and symbol
+        food.setObjPos(randX, randY, 'O');
         break;
     }
 }

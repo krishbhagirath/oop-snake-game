@@ -44,7 +44,7 @@ class GameMechs
         // More methods should be added here
         
         //food methods: (iteration 2b)
-        void generateFood(const objPos& blockOff);
+        void generateFood(const objPosArrayList& blockOffList);
         objPos getFoodPos() const;
 };
 

@@ -54,10 +54,9 @@ void Initialize(void)
     mainGameMechs = new GameMechs(BOARD_WIDTH, BOARD_HEIGHT);
     mainPlayer = new Player(mainGameMechs);
 
-    //Generate first food
-    objPos playerPos;
-    mainPlayer->getPlayerPos(playerPos);
-    mainGameMechs->generateFood(playerPos);
+    // Generate first food (avoid entire snake body)
+    objPosArrayList* playerList = mainPlayer->getPlayerPosList();
+    mainGameMechs->generateFood(*playerList);
 }
 
 void GetInput(void)
@@ -79,9 +78,8 @@ void RunLogic(void)
 
     //Iteration 1B Debug keys (remove at the end)
     else if (c == 'f') {  // debug: regenerate food
-        objPos playerPos;
-        mainPlayer->getPlayerPos(playerPos);
-        mainGameMechs->generateFood(playerPos);
+        objPosArrayList* playerList = mainPlayer->getPlayerPosList();
+        mainGameMechs->generateFood(*playerList);
     }
     else if (c == 'p') {  // debug: test score increment
         mainGameMechs->incrementScore();
