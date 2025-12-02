@@ -5,8 +5,10 @@ Project Preparation Activity 3
 You must watch the briefing video and read through the manual to engage in the development activities.
 
 
-Section: [Insert your lab section]
+Section: [L02]
+MacID: [bhagirak]
+StudentID: [400571144]
 
-MacID: [Insert your macID here]
-
-StudentID: [Insert your numerical student ID here]
+Section: [?]
+MacID: [?]
+StudentID: [?]

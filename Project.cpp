@@ -8,10 +8,7 @@
 
 using namespace std;
 
-#define DELAY_CONST 100000
-
-#define BOARD_WIDTH  20
-#define BOARD_HEIGHT 10
+#define DELAY_CONST 70000
 
 GameMechs* mainGameMechs;
 Player* mainPlayer;
@@ -51,7 +48,7 @@ void Initialize(void)
     //seed time 
     srand((unsigned)time(NULL));
 
-    mainGameMechs = new GameMechs(BOARD_WIDTH, BOARD_HEIGHT);
+    mainGameMechs = new GameMechs();
     mainPlayer = new Player(mainGameMechs);
 
     // Generate first food (avoid entire snake body)
@@ -70,24 +67,24 @@ void GetInput(void)
 
 void RunLogic(void)
 {
-    char c = mainGameMechs->getInput();
+    // char c = mainGameMechs->getInput();
 
-    if (c == '.') {
-        mainGameMechs->setExitTrue();
-    }
+    // if (c == '.') {
+    //     mainGameMechs->setExitTrue();
+    // }
 
-    //Iteration 1B Debug keys (remove at the end)
-    else if (c == 'f') {  // debug: regenerate food
-        objPosArrayList* playerList = mainPlayer->getPlayerPosList();
-        mainGameMechs->generateFood(*playerList);
-    }
-    else if (c == 'p') {  // debug: test score increment
-        mainGameMechs->incrementScore(1);
-    }
-    else if (c == 'l') {  // debug: test lose flag
-        mainGameMechs->setLoseFlag();
-        mainGameMechs->setExitTrue();
-    }
+    // //Iteration 1B Debug keys (remove at the end)
+    // else if (c == 'f') {  // debug: regenerate food
+    //     objPosArrayList* playerList = mainPlayer->getPlayerPosList();
+    //     mainGameMechs->generateFood(*playerList);
+    // }
+    // else if (c == 'p') {  // debug: test score increment
+    //     mainGameMechs->incrementScore(1);
+    // }
+    // else if (c == 'l') {  // debug: test lose flag
+    //     mainGameMechs->setLoseFlag();
+    //     mainGameMechs->setExitTrue();
+    // }
 
     mainPlayer->updatePlayerDir();
     mainPlayer->movePlayer();
