@@ -7,6 +7,8 @@
 #include "objPos.h"
 #include "objPosArrayList.h"
 
+#include "Food.h"
+
 using namespace std;
 
 class GameMechs
@@ -20,7 +22,8 @@ class GameMechs
         int boardSizeX;
         int boardSizeY;
 
-        objPos food;
+        // objPos food;
+        Food food;
 
     public:
         GameMechs();
@@ -39,13 +42,17 @@ class GameMechs
         int getBoardSizeY() const;
         
         int getScore() const;
-        void incrementScore();
+        void incrementScore(int amount);
         
         // More methods should be added here
         
         //food methods: (iteration 2b)
         void generateFood(const objPosArrayList& blockOffList);
-        objPos getFoodPos() const;
-};
+        // objPos getFoodPos() const;
 
+        // bonus
+        const objPosArrayList* getFoodList() const;
+
+
+};
 #endif

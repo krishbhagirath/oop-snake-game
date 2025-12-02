@@ -144,29 +144,58 @@ void Player::movePlayer()
         return;
     }    
 
-    // Check against food position
-    objPos foodPos = mainGameMechsRef->getFoodPos();
-    bool ateFood = false;
+    // --- Food collision (check all food items) ---
+    const objPosArrayList* foodList = mainGameMechsRef->getFoodList();
+    int foodCount = foodList->getSize();
 
-    if (newX == foodPos.pos->x && newY == foodPos.pos->y){
-        ateFood = true;
+    bool ateFood    = false;
+    bool ateSpecial = false;
+
+    for (int i = 0; i < foodCount; i++)
+    {
+        objPos f = foodList->getElement(i);
+        if (f.pos->x == newX && f.pos->y == newY)
+        {
+            ateFood = true;
+            if (f.getSymbol() == '$')   // special food
+            {
+                ateSpecial = true;
+            }
+            break;
+        }
     }
 
     // Create new head segment
     objPos newHead(newX, newY, '*');
-
-    // Insert at front of the body list
     playerPosList->insertHead(newHead);
 
-    if (!ateFood){
-        // remove tail so length stays constant
+    if (!ateFood)
+    {
+        // Normal move: keep length the same
         playerPosList->removeTail();
     }
-    else{
-        // Ate food: grow (do NOT remove tail), update score, and spawn new food
-        mainGameMechsRef->incrementScore();
+    else
+    {
+        if (ateSpecial)
+        {
+            // Example special: +10 score, NO growth
+            mainGameMechsRef->incrementScore(10);
+
+            // Maintain length (remove tail)
+            playerPosList->removeTail();
+        }
+        else
+        {
+            // Normal food: grow by 1 and +1 score
+            mainGameMechsRef->incrementScore(1); // default by = 1
+            // do NOT remove tail -> grow
+        }
+
+        // Generate a fresh batch of food around the board
         mainGameMechsRef->generateFood(*playerPosList);
     }
+
+
 }
 
 // More methods to be added

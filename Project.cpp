@@ -82,7 +82,7 @@ void RunLogic(void)
         mainGameMechs->generateFood(*playerList);
     }
     else if (c == 'p') {  // debug: test score increment
-        mainGameMechs->incrementScore();
+        mainGameMechs->incrementScore(1);
     }
     else if (c == 'l') {  // debug: test lose flag
         mainGameMechs->setLoseFlag();
@@ -103,9 +103,11 @@ void DrawScreen(void)
     int width  = mainGameMechs->getBoardSizeX();
     int height = mainGameMechs->getBoardSizeY();
 
-    objPos foodPos = mainGameMechs->getFoodPos();
-    objPosArrayList* bodyList = mainPlayer->getPlayerPosList();
-    int bodySize = bodyList->getSize();
+    const objPosArrayList* foodList = mainGameMechs->getFoodList();
+    objPosArrayList* bodyList       = mainPlayer->getPlayerPosList();
+
+    int bodySize  = bodyList->getSize();
+    int foodCount = foodList->getSize();
     
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
@@ -116,12 +118,16 @@ void DrawScreen(void)
                 ch = '#';
             }
 
-            // Food
-            if (x == foodPos.pos->x && y == foodPos.pos->y) {
-                ch = foodPos.symbol;
-            }            
+            // Food (normal 'O' and special '$')
+            for (int i = 0; i < foodCount; i++) {
+                objPos f = foodList->getElement(i);
+                if (x == f.pos->x && y == f.pos->y) {
+                    ch = f.symbol;
+                    break;
+                }
+            }
 
-            // snake body
+            // Snake body
             for (int i = 0; i < bodySize; i++) {
                 objPos seg = bodyList->getElement(i);
                 if (seg.pos->x == x && seg.pos->y == y) {
@@ -135,7 +141,10 @@ void DrawScreen(void)
         MacUILib_printf("\n");
     }
 
-    MacUILib_printf("Use WASD to move. '.' to exit. 'f' = new food, 'p' = score debug, 'l' = lose debug\n");
+    MacUILib_printf("Score: %d\n", mainGameMechs->getScore());
+    MacUILib_printf("Use WASD to move. '.' to exit. \n");
+    MacUILib_printf("'$' = special food (+10, no growth)\n");
+
 }
 
 void LoopDelay(void)

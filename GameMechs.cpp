@@ -45,11 +45,10 @@ int GameMechs::getScore() const
     return score;
 }
 
-void GameMechs::incrementScore()
+void GameMechs::incrementScore(int amount)
 {
-    score++;
+    score += amount;
 }
-
 int GameMechs::getBoardSizeX() const
 {
     return boardSizeX;
@@ -84,39 +83,15 @@ void GameMechs::clearInput()
 // More methods should be added here
 
 //Food methods (Iteration 2B)
+
+// bonus: Multi-food generation
 void GameMechs::generateFood(const objPosArrayList& blockOffList)
 {
-    int xRange = boardSizeX;
-    int yRange = boardSizeY;
-
-    while(true)
-    {
-        //random position inside border
-        int randX = (rand() % (xRange - 2)) + 1;
-        int randY = (rand() % (yRange - 2)) + 1;
-
-        bool conflict = false;
-
-        // do not spawn on ANY segment of the snake
-        int size = blockOffList.getSize();
-        for (int i = 0; i < size; i++)
-        {
-            objPos seg = blockOffList.getElement(i);
-            if (seg.pos != nullptr && seg.pos->x == randX && seg.pos->y == randY) {
-                conflict = true;
-                break;
-            }
-        }
-
-        if (conflict) continue;
-
-        // set food position and symbol
-        food.setObjPos(randX, randY, 'O');
-        break;
-    }
+    const int NUM_FOOD = 5; // or any >= 2
+    food.generateFood(blockOffList, boardSizeX, boardSizeY, NUM_FOOD);
 }
 
-objPos GameMechs::getFoodPos() const
+const objPosArrayList* GameMechs::getFoodList() const
 {
-    return food;    // returns a copy
+    return food.getFoodList();
 }
