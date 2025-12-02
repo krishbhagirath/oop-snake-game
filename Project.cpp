@@ -67,24 +67,12 @@ void GetInput(void)
 
 void RunLogic(void)
 {
-    // char c = mainGameMechs->getInput();
+    char c = mainGameMechs->getInput();
 
-    // if (c == '.') {
-    //     mainGameMechs->setExitTrue();
-    // }
-
-    // //Iteration 1B Debug keys (remove at the end)
-    // else if (c == 'f') {  // debug: regenerate food
-    //     objPosArrayList* playerList = mainPlayer->getPlayerPosList();
-    //     mainGameMechs->generateFood(*playerList);
-    // }
-    // else if (c == 'p') {  // debug: test score increment
-    //     mainGameMechs->incrementScore(1);
-    // }
-    // else if (c == 'l') {  // debug: test lose flag
-    //     mainGameMechs->setLoseFlag();
-    //     mainGameMechs->setExitTrue();
-    // }
+     if (c == '.') {
+         mainGameMechs->setExitTrue();
+         return;
+    }
 
     mainPlayer->updatePlayerDir();
     mainPlayer->movePlayer();
